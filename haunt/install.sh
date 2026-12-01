@@ -8,7 +8,8 @@ echo "[*] Installing dependencies..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y zsh dnsmasq libnss3-tools python3-cryptography openssl \
-    imagemagick cowsay fortune-mod cmatrix curl
+    imagemagick cowsay fortune-mod cmatrix curl \
+    libnotify-bin zenity x11-xserver-utils
 
 echo "[*] Marking scripts executable..."
 chmod +x "$HERE/haunt.sh" \

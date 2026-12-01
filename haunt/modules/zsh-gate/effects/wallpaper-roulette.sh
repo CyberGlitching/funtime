@@ -8,18 +8,9 @@ phrases=(
 )
 msg=${phrases[$((RANDOM%${#phrases}+1))]}
 
-if [[ -z ${DISPLAY:-} && -z ${DBUS_SESSION_BUS_ADDRESS:-} ]] || ! command -v xfconf-query >/dev/null; then
+if ! command -v xfconf-query >/dev/null; then
     print -P "%F{red}$msg%f"
     exit 0
-fi
-
-props=(${(f)"$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'last-image$')"})
-(( ${#props} )) || { print -P "%F{red}$msg%f"; exit 0; }
-
-orig_file="$HOME/.haunt_wallpaper_orig"
-if [[ ! -f $orig_file ]]; then
-    orig=$(xfconf-query -c xfce4-desktop -p ${props[1]} 2>/dev/null)
-    [[ -n $orig ]] && print -r -- "$orig" > "$orig_file"
 fi
 
 img=/tmp/haunt_slender.png
@@ -29,19 +20,29 @@ if command -v convert >/dev/null; then
         -blur 0x0.6 "$img" 2>/dev/null
 fi
 
+props=(${(f)"$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$')"})
+if (( ${#props} == 0 )); then
+    mons=(${(f)"$(xrandr 2>/dev/null | awk '/ connected/{print $1}')"})
+    (( ${#mons} )) || mons=(monitor0)
+    for m in $mons; do
+        p="/backdrop/screen0/monitor${m}/workspace0/last-image"
+        xfconf-query -c xfce4-desktop -p "$p" -n -t string -s "${img:-/root/none}" 2>/dev/null
+        props+=("$p")
+    done
+fi
+
+orig_file="$HOME/.haunt_wallpaper_orig"
+if [[ ! -f $orig_file ]]; then
+    cur=$(xfconf-query -c xfce4-desktop -p ${props[1]} 2>/dev/null)
+    [[ -n $cur ]] && print -r -- "$cur" > "$orig_file"
+fi
+
 for p in $props; do
-    s=${p/last-image/image-style}
-    if [[ -f $img ]]; then
-        xfconf-query -c xfce4-desktop -p "$p" -s "$img" 2>/dev/null
-        xfconf-query -c xfce4-desktop -p "$s" -s 5 2>/dev/null
-    else
-        c=${p/last-image/color-style}
-        r=${p/last-image/rgba1}
-        xfconf-query -c xfce4-desktop -p "$s" -s 0 2>/dev/null
-        xfconf-query -c xfce4-desktop -p "$c" -s 0 2>/dev/null
-        xfconf-query -c xfce4-desktop -p "$r" -t double -t double -t double -t double -s 0 -s 0 -s 0 -s 1 2>/dev/null
-    fi
+    [[ -f $img ]] && xfconf-query -c xfce4-desktop -p "$p" -s "$img" 2>/dev/null
+    xfconf-query -c xfce4-desktop -p "${p/last-image/image-style}" -s 5 2>/dev/null
+    xfconf-query -c xfce4-desktop -p "${p/last-image/image-show}" -s true 2>/dev/null
 done
+xfdesktop --reload 2>/dev/null
 
 print -P "%F{red}$msg%f"
 exit 0

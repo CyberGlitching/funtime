@@ -98,6 +98,12 @@ at random by the chaos engine (1/250 startup, 1/400 per command).
 ### Real modules
 - [x] **dns-redirect** (service) — every domain 302s to a target; HTTPS via local CA.
 - [x] **zsh-gate** (hook) — the chaos engine: random pool fire + game gate + flag rewards.
+- [x] **poltergeist** (hook) — background daemon (XFCE autostart, runs in the GUI
+  session) that fires a random ambient scare every HAUNT_POLTER_MIN..MAX seconds
+  (default 180-480) with NO terminal needed: `ambient/` = wallpaper (Slender text),
+  notify (desktop notification), popup (zenity/xmessage), sound, flicker. Logs to
+  `/tmp/haunt-poltergeist.log`. Starts at next desktop login; uninstall restores wallpaper.
+  Tune cadence: edit the autostart or `export HAUNT_POLTER_MIN=30 HAUNT_POLTER_MAX=90`.
 
 ### Games (`zsh-gate/games/` — win = flag, lose = shell exits)
 - [x] **rps** — rock-paper-scissors, best of 3.
