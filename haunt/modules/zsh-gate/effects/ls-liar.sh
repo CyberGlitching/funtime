@@ -5,5 +5,4 @@ f=${fakes[$((RANDOM%${#fakes}+1))]}
 print -P "%F{cyan}(the box slips a file into your vision)%f"
 print "total 0"
 print "drwxr-xr-x  2 box  box   4096 $(date '+%b %e %H:%M') $f"
-print -P "%F{242}...blink and it's gone. It was never on disk.%f"
 exit 0

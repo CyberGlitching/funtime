@@ -9,5 +9,4 @@ lines=(
  "  670  make me a sandwich"
 )
 for l in ${(f)"$(print -l $lines | shuf 2>/dev/null | head -3)"}; do print "$l"; sleep 0.2; done
-print -P "%F{242}...none of those were really yours.%f"
 exit 0

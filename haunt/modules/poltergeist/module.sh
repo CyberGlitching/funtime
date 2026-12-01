@@ -23,7 +23,6 @@ Terminal=false
 X-GNOME-Autostart-enabled=true
 EOF
     chown -R "$TARGET_USER":"$TARGET_USER" "$USER_HOME/.config/autostart" 2>/dev/null || true
-    echo "poltergeist: installed. Starts on next desktop login (or run daemon.sh now to test)."
 }
 uninstall() {
     rm -f "$AUTOSTART"
@@ -37,7 +36,6 @@ uninstall() {
             sudo -u "$TARGET_USER" xfconf-query -c xfce4-desktop -p "$p" -s "$saved" 2>/dev/null || true
         done < <(sudo -u "$TARGET_USER" xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$')
     fi
-    echo "poltergeist: removed (wallpaper restore attempted)."
 }
 status() {
     if pgrep -f "$DEST/daemon.sh" >/dev/null 2>&1; then echo "poltergeist: running"

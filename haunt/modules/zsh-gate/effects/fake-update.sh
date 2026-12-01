@@ -10,5 +10,4 @@ for p in 0 18 37 55 72 88 100; do
     sleep 0.3
 done
 print ""
-print -P "%F{green}Done. 0 updates were actually installed. You're welcome.%f"
 exit 0

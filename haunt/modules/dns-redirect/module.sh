@@ -111,14 +111,12 @@ ExecStop=$SELF stop
 WantedBy=multi-user.target
 EOF
     systemctl daemon-reload
-    systemctl enable --now haunt-dns-redirect >/dev/null 2>&1 || systemctl enable haunt-dns-redirect
-    echo "dns-redirect: enabled at boot + started."
+    systemctl enable --now haunt-dns-redirect >/dev/null 2>&1 || systemctl enable haunt-dns-redirect >/dev/null 2>&1
 }
 uninstall() {
     systemctl disable --now haunt-dns-redirect 2>/dev/null || true
     stop 2>/dev/null || true
     rm -f "$UNIT"; systemctl daemon-reload 2>/dev/null || true
-    echo "dns-redirect: removed + restored."
 }
 status() {
     if is_running; then echo "dns-redirect: running -> $REDIRECT (log $LOG)"; else echo "dns-redirect: stopped"; fi

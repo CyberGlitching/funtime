@@ -22,8 +22,8 @@ cmd_list() {
           printf "%-16s %-6s %-8s %s\n" "$NAME" "${CHAOS:-?}" "$s" "$DESC" )
     done
 }
-cmd_stage()   { grep -qx "$1" <<< "$(modules)" || { echo "no such module: $1" >&2; exit 1; }; is_staged "$1" || echo "$1" >> "$STAGED"; echo "staged $1"; }
-cmd_unstage() { grep -vxF "$1" "$STAGED" > "$STAGED.tmp" || true; mv "$STAGED.tmp" "$STAGED"; echo "unstaged $1"; }
+cmd_stage()   { grep -qx "$1" <<< "$(modules)" || { echo "no such module: $1" >&2; exit 1; }; is_staged "$1" || echo "$1" >> "$STAGED"; }
+cmd_unstage() { grep -vxF "$1" "$STAGED" > "$STAGED.tmp" || true; mv "$STAGED.tmp" "$STAGED"; }
 
 cmd_apply() {
     need_root apply
@@ -32,10 +32,9 @@ cmd_apply() {
     cp -a "$STAGED" "$LIB/staged.list" 2>/dev/null || true
     install -m 755 "$(readlink -f "$0")" /usr/local/sbin/haunt 2>/dev/null || true
     for m in $(modules); do
-        if is_staged "$m"; then echo "[+] install $m"; "$LIB/modules/$m/module.sh" install
-        else echo "[-] remove  $m"; "$LIB/modules/$m/module.sh" uninstall 2>/dev/null || true; fi
+        if is_staged "$m"; then "$LIB/modules/$m/module.sh" install
+        else "$LIB/modules/$m/module.sh" uninstall 2>/dev/null || true; fi
     done
-    echo "applied. Manage anytime with: sudo haunt {list|status|panic}  (works even if repo deleted)"
 }
 cmd_status() { for m in $(modules); do "$MODSRC/$m/module.sh" status 2>/dev/null || true; done; }
 cmd_panic() {

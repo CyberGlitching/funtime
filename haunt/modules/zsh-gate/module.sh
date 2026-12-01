@@ -22,12 +22,10 @@ install() {
       echo '[[ -o interactive ]] && [[ -r /usr/local/lib/haunt/zsh-gate/gate.sh ]] && source /usr/local/lib/haunt/zsh-gate/gate.sh'
       echo "$M1"
     } >> "$ZSHRC"
-    echo "zsh-gate: hooked into $ZSHRC (fail-open)."
 }
 uninstall() {
     remove_block
     rm -rf "$DEST"
-    echo "zsh-gate: hook removed."
 }
 status() {
     if grep -qF "$M0" "$ZSHRC" 2>/dev/null; then echo "zsh-gate: installed"; else echo "zsh-gate: not installed"; fi

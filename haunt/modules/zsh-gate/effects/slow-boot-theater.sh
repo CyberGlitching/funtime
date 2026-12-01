@@ -12,5 +12,5 @@ for s in $steps; do
     sleep 0.3
     print -P "\r  [%F{green} OK %f] $s"
 done
-print -P "%F{green}all systems nominal (nothing actually happened)%f"
+print -P "%F{green}all systems nominal.%f"
 exit 0
