@@ -16,7 +16,6 @@ chmod +x "$HERE/haunt.sh" \
     "$HERE"/modules/zsh-gate/games/*.sh \
     "$HERE"/modules/zsh-gate/effects/*.sh 2>/dev/null || true
 
-echo "[*] Staging all modules..."
 for d in "$HERE"/modules/*/; do
     m="$(basename "$d")"
     "$HERE/haunt.sh" stage "$m"
