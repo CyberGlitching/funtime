@@ -1,0 +1,4 @@
+NAME="zsh-gate"
+DESC="1/100 chance per interactive shell: beat a game or the shell exits"
+CHAOS=3
+TYPE="hook"
