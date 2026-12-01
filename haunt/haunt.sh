@@ -22,7 +22,7 @@ cmd_list() {
           printf "%-16s %-6s %-8s %s\n" "$NAME" "${CHAOS:-?}" "$s" "$DESC" )
     done
 }
-cmd_stage()   { modules | grep -qx "$1" || { echo "no such module: $1" >&2; exit 1; }; is_staged "$1" || echo "$1" >> "$STAGED"; echo "staged $1"; }
+cmd_stage()   { grep -qx "$1" <<< "$(modules)" || { echo "no such module: $1" >&2; exit 1; }; is_staged "$1" || echo "$1" >> "$STAGED"; echo "staged $1"; }
 cmd_unstage() { grep -vxF "$1" "$STAGED" > "$STAGED.tmp" || true; mv "$STAGED.tmp" "$STAGED"; echo "unstaged $1"; }
 
 cmd_apply() {
