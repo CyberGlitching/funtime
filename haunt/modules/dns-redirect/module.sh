@@ -71,7 +71,15 @@ start() {
         printf 'nameserver %s\n' "$UPSTREAM" > "$RESOLV_BAK"
     fi
     rm -f "$RESOLV"; printf 'nameserver 127.0.0.1\n' > "$RESOLV"
-    { echo "RESOLVED_WAS_UP=$RESOLVED_WAS_UP"; echo "STOPPED_SVCS=\"${STOPPED_SVCS[*]:-}\""; } > "$STATE"
+    # Lock resolv.conf so NetworkManager/Tailscale can't revert it back to their nameservers.
+    chattr +i "$RESOLV" 2>/dev/null || true
+    # Stop Tailscale from (re)pushing MagicDNS while we own resolution; remember to restore.
+    local TS_RESTORE=0
+    if command -v tailscale >/dev/null 2>&1; then
+        tailscale debug prefs 2>/dev/null | grep -q '"CorpDNS": true' && TS_RESTORE=1
+        tailscale set --accept-dns=false 2>/dev/null || true
+    fi
+    { echo "RESOLVED_WAS_UP=$RESOLVED_WAS_UP"; echo "STOPPED_SVCS=\"${STOPPED_SVCS[*]:-}\""; echo "TS_RESTORE=$TS_RESTORE"; } > "$STATE"
 
     write_pysrv
     : > "$PIDFILE"; : > "$LOG"
@@ -84,10 +92,13 @@ stop() {
     [[ -f "$PIDFILE" ]] && { while read -r p; do [[ -n "$p" ]] && kill "$p" 2>/dev/null || true; done < "$PIDFILE"; rm -f "$PIDFILE"; }
     pkill -f "$PYSRV" 2>/dev/null || true
     remove_ca
+    # Unlock before restoring, else rm/mv on resolv.conf fails.
+    chattr -i "$RESOLV" 2>/dev/null || true
     [[ -f "$RESOLV_BAK" ]] && { rm -f "$RESOLV"; mv "$RESOLV_BAK" "$RESOLV"; }
-    local RESOLVED_WAS_UP=0 STOPPED_SVCS=""; [[ -f "$STATE" ]] && source "$STATE"
+    local RESOLVED_WAS_UP=0 STOPPED_SVCS="" TS_RESTORE=0; [[ -f "$STATE" ]] && source "$STATE"
     [[ "$RESOLVED_WAS_UP" == "1" ]] && systemctl start systemd-resolved 2>/dev/null || true
     for s in $STOPPED_SVCS; do systemctl start "$s" 2>/dev/null || true; done
+    [[ "$TS_RESTORE" == "1" ]] && command -v tailscale >/dev/null 2>&1 && tailscale set --accept-dns=true 2>/dev/null || true
     rm -f "$STATE"
 }
 install() {
